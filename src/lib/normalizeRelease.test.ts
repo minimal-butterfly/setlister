@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toCollectionRecord } from './normalizeRelease';
+import { toCollectionRecord, toSearchRelease } from './normalizeRelease';
 import type { DiscogsRelease } from '@/types';
 
 const base: DiscogsRelease = {
@@ -69,5 +69,33 @@ describe('toCollectionRecord', () => {
     const record = toCollectionRecord({ ...base, title: '  ', artists: [] });
     expect(record.title).toBe('Untitled');
     expect(record.artist).toBe('Unknown Artist');
+  });
+});
+
+describe('toSearchRelease', () => {
+  const result = { id: 1, title: 'Drexciya - The Quest', year: '1997', label: ['Submerge', 'Submerge'], resource_url: '' };
+
+  it('splits the artist from the title and keeps only the first label', () => {
+    expect(toSearchRelease(result)).toMatchObject({
+      artist: 'Drexciya',
+      title: 'The Quest',
+      year: 1997,
+      label: 'Submerge',
+    });
+  });
+
+  it('splits at the first separator only', () => {
+    const release = toSearchRelease({ ...result, title: 'Drexciya - Drexciya 2 - Bubble Metropolis' });
+    expect(release.title).toBe('Drexciya 2 - Bubble Metropolis');
+  });
+
+  it('cleans Discogs numbers from every artist', () => {
+    const release = toSearchRelease({ ...result, title: 'DJ Stingray (2) / Heinrich Mueller - Drexciyan Connection' });
+    expect(release.artist).toBe('DJ Stingray / Heinrich Mueller');
+  });
+
+  it('copes with a missing year, label or separator', () => {
+    const release = toSearchRelease({ id: 2, title: 'Untitled', resource_url: '' });
+    expect(release).toMatchObject({ title: 'Untitled', artist: '', year: 0, label: '' });
   });
 });

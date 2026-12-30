@@ -1,4 +1,4 @@
-import type { DiscogsRelease } from '@/types';
+import type { DiscogsRelease, DiscogsSearchResult } from '@/types';
 import type { NewRecord } from '@/services/collectionService';
 
 // Discogs appends " (2)", " (3)" … to tell apart artists/labels that share a name.
@@ -52,5 +52,29 @@ export function toCollectionRecord(release: DiscogsRelease): NewRecord {
     year: validYear(release.year),
     label: label ? cleanName(label) : undefined,
     cover_image: coverImage(release),
+  };
+}
+
+/**
+ * Turns one Discogs search result into the shape the cards expect. Search results
+ * have no artist field ("Artist - Title" is one string), list every company
+ * involved as a label, and send the year as text.
+ */
+export function toSearchRelease(result: DiscogsSearchResult): DiscogsRelease {
+  const separator = result.title.indexOf(' - ');
+  const artist = separator > 0 ? result.title.slice(0, separator) : '';
+  const title = separator > 0 ? result.title.slice(separator + 3) : result.title;
+
+  return {
+    id: result.id,
+    title,
+    // " (2)" can follow any of several artists here, not only the last one.
+    artist: artist.replace(/\s\(\d+\)(?=$|[\s,/&*])/g, '').trim(),
+    year: validYear(Number(result.year)) ?? 0,
+    label: cleanName(result.label?.[0] ?? ''),
+    resource_url: result.resource_url,
+    thumb: result.thumb,
+    cover_image: result.cover_image,
+    tracklist: [],
   };
 }
