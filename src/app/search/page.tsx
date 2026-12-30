@@ -7,7 +7,7 @@ import SearchResults from '../../components/SearchResults';
 import LatestRecords from '../../components/LatestRecords';
 import Toast from '../../components/Toast';
 import { useToast } from '../../hooks/useToast';
-import { addToCollection } from '../../lib/collectionApi';
+import { addToCollection, fetchCollectedIds } from '../../lib/collectionApi';
 import { DiscogsRelease } from '../../types';
 import styles from './Search.module.css';
 
@@ -84,14 +84,8 @@ function SearchPage() {
 
         // Badges only; if this check fails the results still show, just without "in collection".
         if (data.length > 0) {
-          const idsRes = await fetch(
-            `/api/collection/contains?ids=${data.map((r) => r.id).join(',')}`,
-            { signal: controller.signal }
-          );
-          if (idsRes.ok) {
-            const { ids }: { ids: number[] } = await idsRes.json();
-            setCollectionIds(new Set(ids));
-          }
+          const ids = await fetchCollectedIds(data.map((r) => r.id), controller.signal).catch(() => null);
+          if (ids && !controller.signal.aborted) setCollectionIds(new Set(ids));
         }
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;

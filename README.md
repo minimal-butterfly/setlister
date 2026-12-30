@@ -31,6 +31,13 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The app needs a server for the Discogs token, so static hosting such as GitHub Pages won't work.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Import this repository on [vercel.com/new](https://vercel.com/new). The defaults are right for Next.js.
+2. Add one environment variable, `DISCOGS_TOKEN`, from [discogs.com/settings/developers](https://www.discogs.com/settings/developers).
+3. Deploy.
+
+Leave the Supabase variables out of a public deployment. Without them, each visitor's collection is kept in
+their own browser. With them, everyone shares one database, which needs a login and Row Level Security first.
+
+To run it locally, copy `.env.example` to `.env.local` and fill it in.

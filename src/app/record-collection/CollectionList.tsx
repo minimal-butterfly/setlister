@@ -5,14 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Toast from '../../components/Toast';
 import { useToast } from '../../hooks/useToast';
-import { removeFromCollection } from '../../lib/collectionApi';
+import { fetchCollectionPage, removeFromCollection } from '../../lib/collectionApi';
 import { DEFAULT_LIMIT, type SortDirection, type SortField } from '../../lib/collectionQuery';
 import {
   clearCollectionSnapshot,
   readCollectionSnapshot,
   saveCollectionSnapshot,
 } from '../../lib/collectionSnapshot';
-import type { CollectionPage, CollectionRecord } from '../../services/collectionService';
+import type { CollectionRecord } from '../../services/collectionService';
 import styles from './RecordCollection.module.css';
 
 // Batches load by themselves until this many records have come in since the
@@ -50,11 +50,7 @@ export default function CollectionList({ sort, dir, snapshotKey }: CollectionLis
       inFlight.current = true;
       setStatus('loading');
       try {
-        const res = await fetch(
-          `/api/collection?sort=${sort}&dir=${dir}&from=${from}&limit=${DEFAULT_LIMIT}`
-        );
-        if (!res.ok) throw new Error('Failed to load collection');
-        const page: CollectionPage = await res.json();
+        const page = await fetchCollectionPage({ sort, dir, from, limit: DEFAULT_LIMIT });
 
         // Offsets can shift if the collection changes elsewhere; never show a record twice.
         setRecords((prev) => {

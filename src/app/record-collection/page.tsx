@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import CollectionList from './CollectionList';
 import SortSelect from '../../components/SortSelect';
 import SortDirectionToggle from '../../components/SortDirectionToggle';
+import { COLLECTION_IN_BROWSER } from '../../lib/collectionStorage';
 import { serializeCollectionParams, useCollectionParams } from '../../hooks/useCollectionParams';
 import styles from './RecordCollection.module.css';
 
@@ -24,6 +25,9 @@ function RecordCollectionPage() {
     <div className={styles.page}>
       <main className={styles.main}>
         <h1 className={styles.title}>Record Collection</h1>
+        {COLLECTION_IN_BROWSER && (
+          <p className={styles.storageNote}>Saved in this browser only. Clearing your browser data removes it.</p>
+        )}
 
         {/* Outside the list, so focus stays on the control while the list reloads. */}
         <div className={styles.controls}>
