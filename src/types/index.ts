@@ -82,6 +82,17 @@ export interface DiscogsRelease {
   }>
 }
 
+/** One entry from GET /database/search, which is shaped differently from a release. */
+export interface DiscogsSearchResult {
+  id: number
+  title: string
+  year?: string
+  label?: string[]
+  resource_url: string
+  thumb?: string
+  cover_image?: string
+}
+
 export interface DiscogsTrack {
   position: string
   title: string

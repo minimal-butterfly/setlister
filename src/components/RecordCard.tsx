@@ -57,7 +57,7 @@ export default function RecordCard({ record, searchTerm, isInCollection, onAddTo
         )}
         <h3 className={styles.title}>{record.title}</h3>
         <p className={styles.artist}>{record.artist}</p>
-        <p className={styles.meta}>{record.year} • {record.label}</p>
+        <p className={styles.meta}>{[record.year, record.label].filter(Boolean).join(' • ')}</p>
       </Link>
       {onAddToCollection && (
         <button

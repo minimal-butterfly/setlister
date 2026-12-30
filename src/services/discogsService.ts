@@ -1,13 +1,14 @@
 import { discogsFetch } from '@/lib/discogs'
-import type { DiscogsRelease } from '@/types'
+import { toSearchRelease } from '@/lib/normalizeRelease'
+import type { DiscogsRelease, DiscogsSearchResult } from '@/types'
 
 export async function searchReleases(query: string): Promise<DiscogsRelease[]> {
   try {
-    const response = await discogsFetch(
+    const response: { results: DiscogsSearchResult[] } = await discogsFetch(
       `/database/search?q=${encodeURIComponent(query)}&type=release&per_page=50`
     )
 
-    return response.results
+    return response.results.map(toSearchRelease)
   } catch (error) {
     console.error('Error searching releases:', error)
     throw new Error('Failed to search releases from Discogs')
