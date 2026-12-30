@@ -32,6 +32,13 @@
   margin-bottom: var(--primitive-space-8);
 }
 
+.storageNote {
+  margin: calc(-1 * var(--primitive-space-6)) 0 var(--primitive-space-6) 0;
+  font-family: var(--font-body);
+  font-size: var(--primitive-text-sm);
+  color: var(--color-text-secondary);
+}
+
 .collectionCount {
   font-family: var(--font-heading);
   font-size: var(--primitive-text-xs);

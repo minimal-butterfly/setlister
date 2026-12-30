@@ -24,6 +24,10 @@ export default function Footer() {
         <GitHubIcon />
         2026, minimal-butterfly
       </a>
+      <p className={styles.credit}>
+        Data provided by <a href="https://www.discogs.com" target="_blank" rel="noopener noreferrer">Discogs</a>.
+        This application uses Discogs&rsquo; API but is not affiliated with, sponsored or endorsed by Discogs.
+      </p>
     </footer>
   );
 }

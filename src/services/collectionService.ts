@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import { resolveCollectionQuery, SORT_COLUMN, type CollectionQuery } from '@/lib/collectionQuery';
 
 export interface CollectionRecord {
@@ -14,7 +14,7 @@ export interface CollectionRecord {
 export type NewRecord = Omit<CollectionRecord, 'created_at'>;
 
 export async function saveRecord(record: NewRecord) {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('records')
     .insert(record)
     .select()
@@ -37,7 +37,7 @@ export async function getCollection(query?: CollectionQuery): Promise<Collection
   const { sort, dir, from, limit } = resolveCollectionQuery(query);
   const ascending = dir === 'asc';
 
-  let request = supabase
+  let request = getSupabase()
     .from('records')
     .select('*', { count: 'exact' })
     .order(SORT_COLUMN[sort], { ascending, nullsFirst: false })
@@ -51,7 +51,7 @@ export async function getCollection(query?: CollectionQuery): Promise<Collection
 }
 
 export async function getRecord(id: number): Promise<CollectionRecord | null> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('records')
     .select('*')
     .eq('id', id)
@@ -62,7 +62,7 @@ export async function getRecord(id: number): Promise<CollectionRecord | null> {
 
 /** Which of the given ids are in the collection. */
 export async function getCollectedIds(ids: number[]): Promise<number[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('records')
     .select('id')
     .in('id', ids);
@@ -71,7 +71,7 @@ export async function getCollectedIds(ids: number[]): Promise<number[]> {
 }
 
 export async function removeRecord(id: number) {
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from('records')
     .delete()
     .eq('id', id);

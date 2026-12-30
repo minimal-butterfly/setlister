@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import RecordCard from './RecordCard';
+import { fetchCollectionPage } from '../lib/collectionApi';
 import { CollectionRecord } from '../services/collectionService';
 import styles from './LatestRecords.module.css';
 
@@ -10,9 +11,9 @@ export default function LatestRecords() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/collection?limit=10')
-      .then((r) => (r.ok ? r.json() : { records: [] }))
-      .then((data: { records: CollectionRecord[] }) => setRecords(data.records))
+    fetchCollectionPage({ limit: 10 })
+      .then((page) => setRecords(page.records))
+      .catch(() => setRecords([]))
       .finally(() => setLoading(false));
   }, []);
 

@@ -1,13 +1,14 @@
-"use server"
+// Server only: DISCOGS_TOKEN must never reach the browser. Call this from API routes.
 
 const DISCOGS_API_BASE = 'https://api.discogs.com'
+
+// All visitors share one token and its rate limit, so repeated lookups are cached for an hour.
+const CACHE_SECONDS = 3600
 
 export async function discogsFetch(endpoint: string, options: RequestInit = {}) {
   const DISCOGS_TOKEN = process.env.DISCOGS_TOKEN
 
-  console.log('Running on server?', typeof window === 'undefined')
-  console.log('Token exists?', !!process.env.DISCOGS_TOKEN)
-  
+
   if (!DISCOGS_TOKEN) {
     throw new Error('Missing DISCOGS_TOKEN environment variable')
   }
@@ -22,6 +23,7 @@ export async function discogsFetch(endpoint: string, options: RequestInit = {}) 
   }
 
   const response = await fetch(url, {
+    next: { revalidate: CACHE_SECONDS },
     ...options,
     headers,
   })

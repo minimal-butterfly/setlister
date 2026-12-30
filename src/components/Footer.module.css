@@ -2,6 +2,8 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--primitive-space-4);
   justify-content: space-between;
   align-items: center;
   padding: var(--primitive-space-4) var(--primitive-space-6);
@@ -22,4 +24,16 @@
 
 .imprint:hover {
   color: var(--color-accent);
+}
+
+.credit {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--primitive-text-xs);
+}
+
+.credit a {
+  color: inherit;
 }

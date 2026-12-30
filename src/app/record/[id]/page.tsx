@@ -7,7 +7,7 @@ import RecordCard from '../../../components/RecordCard';
 import TrackSetlistMenu from '../../../components/TrackSetlistMenu';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
-import { addToCollection, removeFromCollection } from '../../../lib/collectionApi';
+import { addToCollection, fetchCollectedIds, removeFromCollection } from '../../../lib/collectionApi';
 import { DiscogsRelease } from '../../../types';
 import styles from './RecordDetail.module.css';
 
@@ -28,16 +28,16 @@ export default function RecordPage() {
   useEffect(() => {
     const fetchRecord = async () => {
       try {
-        const [releaseRes, collectionRes] = await Promise.all([
+        const [releaseRes, collectedIds] = await Promise.all([
           fetch(`/api/releases/${params.id}`),
-          fetch(`/api/collection/${params.id}`),
+          fetchCollectedIds([Number(params.id)]).catch(() => []),
         ]);
 
         if (!releaseRes.ok) throw new Error('Failed to fetch record details');
         const data = await releaseRes.json();
         setRecord(data);
 
-        setInCollection(collectionRes.ok);
+        setInCollection(collectedIds.length > 0);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch record');
       } finally {
